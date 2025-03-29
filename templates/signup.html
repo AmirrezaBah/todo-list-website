@@ -2,23 +2,23 @@
 {% extends 'index.html' %}
 {% block title %} Login {% endblock %}
 {% block items %}
-  {% with messages = get_flashed_messages() %}
-    {% if messages %}
-      <div class="container mt-3 text-center">
-        {% for message in messages %}
-          <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            {{ message | safe }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-  {% endwith %}
   <div class="container d-flex justify-content-center">
     <div class="text-left mt-5">
       <div class="card" style="width: 20rem; margin-bottom: 1cm">
         <img class="card-img-top" src="https://files.idyllic.app/files/static/3106200?width=384&optimizer=image" alt="Parrot and Book Pixel Art">
         <div class="card-body">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                  <div class="container mt-3">
+                  {% for message in messages %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ message | safe }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                  {% endfor %}
+                  </div>
+                {% endif %}
+            {% endwith %}
             {{ form.csrf_token }}
             {{ render_form(form, novalidate=True) }}
         </div>
@@ -26,7 +26,6 @@
       <a href="{{ url_for('homepage') }}" style="font-size: 1.25rem;">Return to Homepage</a>
     </div>
   </div>
-
 {% endblock %}
 
 {% block content %}

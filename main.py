@@ -10,6 +10,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from werkzeug.security import generate_password_hash, check_password_hash
 
 login_manager = LoginManager()
 year = dt.datetime.now().year
@@ -65,14 +66,16 @@ def login():
     login_form = LoginSignupForm()
     return render_template('login.html', form = login_form)
 
-@app.route('/signup')
+@app.route('/signup', methods = ['GET', 'POST'])
 def signup():
     signup_form = LoginSignupForm()
     if signup_form.validate_on_submit():
         input_username = signup_form.username.data
         input_password = signup_form.password.data
         input_confirm_password = signup_form.confirm_password.data
-        username_in_use = db.session.execute(db.select(User).where(User.username) == input_username)
+        username_in_use = db.session.execute(
+            db.select(User).where(User.username == input_username)
+        ).scalar()
         if username_in_use is not None:
             flash(f'Username Already in Use\n'
                   f'<a href = {url_for('login')}> Login Now </a>'
@@ -82,13 +85,16 @@ def signup():
                 flash("Password and Confirmation Don't Match."
                       " Please Try Again.")
             else:
+                password_hashed_salted = generate_password_hash(input_password,
+                                                                method = 'pbkdf2:sha1',
+                                                                salt_length = 10)
                 # noinspection PyArgumentList
                 new_user = User(username = input_username,
-                                password = input_password)
+                                password = password_hashed_salted)
                 db.session.add(new_user)
                 db.session.commit()
                 login_user(new_user)
-                redirect(url_for('homepage'))
+                return redirect(url_for('homepage'))
     return render_template('signup.html', form = signup_form)
 
 @app.route('/logout')
