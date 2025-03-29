@@ -91,6 +91,12 @@ def signup():
                 redirect(url_for('homepage'))
     return render_template('signup.html', form = signup_form)
 
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('homepage'))
+
 
 if __name__ == '__main__':
     app.run(debug = True)
