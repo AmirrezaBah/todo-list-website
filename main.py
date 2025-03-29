@@ -43,7 +43,6 @@ class Task(db.Model):
     date: Mapped[str] = mapped_column(String(250), nullable = False)
     parent: Mapped["User"] = relationship(back_populates="tasks")
 
-
 @login_manager.user_loader
 def load_user(user_id):
     return db.get_or_404(User, user_id)
@@ -54,6 +53,17 @@ class LoginSignupForm(FlaskForm):
     confirm_password = PasswordField(label = 'Confirm Password: ', validators = [DataRequired()])
     login_setup = SubmitField(label = 'Login / Signup')
 
+def get_form_info(form:LoginSignupForm):
+    input_username = form.username.data
+    input_password = form.password.data
+    input_confirm_password = form.confirm_password.data
+    username_in_use = db.session.execute(
+        db.select(User).where(User.username == input_username)
+    ).scalar()
+    return username_in_use, input_password, input_confirm_password
+
+
+
 with app.app_context():
     db.create_all()
 
@@ -61,35 +71,47 @@ with app.app_context():
 def homepage():
     return render_template('index.html', year = year)
 
-@app.route('/login')
+@app.route('/login', methods = ['GET', 'POST'])
 def login():
     login_form = LoginSignupForm()
+    if login_form.validate_on_submit():
+        result = get_form_info(form = login_form)
+        if result[0] is None:
+            flash(f'Username Not Associated with Any Accounts.\n'
+                  f'<a href={url_for("signup")}>Signup Now</a> or Try Again.')
+        else:
+            if result[1] != result[2]:
+                flash("Password and Confirmation Don't Match."
+                      " Please Try Again.")
+            else:
+                if check_password_hash(pwhash = result[0].password,
+                                       password = result[1]):
+                    login_user(result[0])
+                    return redirect(url_for('homepage'))
+                else:
+                    flash('Password Incorrect. Please Try Again.')
+
     return render_template('login.html', form = login_form)
 
 @app.route('/signup', methods = ['GET', 'POST'])
 def signup():
     signup_form = LoginSignupForm()
     if signup_form.validate_on_submit():
-        input_username = signup_form.username.data
-        input_password = signup_form.password.data
-        input_confirm_password = signup_form.confirm_password.data
-        username_in_use = db.session.execute(
-            db.select(User).where(User.username == input_username)
-        ).scalar()
-        if username_in_use is not None:
+        result = get_form_info(form = signup_form)
+        if result[0] is not None:
             flash(f'Username Already in Use\n'
                   f'<a href = {url_for('login')}> Login Now </a>'
                   f' Or Choose Another Username')
         else:
-            if input_password != input_confirm_password:
+            if result[1] != result[2]:
                 flash("Password and Confirmation Don't Match."
                       " Please Try Again.")
             else:
-                password_hashed_salted = generate_password_hash(input_password,
+                password_hashed_salted = generate_password_hash(result[1],
                                                                 method = 'pbkdf2:sha1',
                                                                 salt_length = 10)
                 # noinspection PyArgumentList
-                new_user = User(username = input_username,
+                new_user = User(username = result[3],
                                 password = password_hashed_salted)
                 db.session.add(new_user)
                 db.session.commit()

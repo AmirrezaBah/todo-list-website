@@ -8,6 +8,18 @@
       <div class="card" style="width: 20rem; margin-bottom: 1cm">
         <img class="card-img-top" src="https://img.freepik.com/premium-vector/school-tools-pixel-art-set-student-logo-collection-education-signs-8-bit-sprite_418367-377.jpg" alt="Studying Pixel Art">
         <div class="card-body">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                  <div class="container mt-3">
+                  {% for message in messages %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ message | safe }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                  {% endfor %}
+                  </div>
+                {% endif %}
+            {% endwith %}
             {{ form.csrf_token }}
             {{ render_form(form, novalidate=True) }}
         </div>
