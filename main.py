@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, flash, url_for, redirect
 from flask_bootstrap import Bootstrap5
 import os
 import datetime as dt
@@ -24,7 +24,7 @@ class Base(DeclarativeBase):
 
 db = SQLAlchemy(model_class=Base)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get('DB_URI', "sqlite:///project.db")
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get('DB_URI', "sqlite:///all_tasks.db")
 db.init_app(app)
 
 class User(db.Model, UserMixin):
@@ -68,6 +68,27 @@ def login():
 @app.route('/signup')
 def signup():
     signup_form = LoginSignupForm()
+    if signup_form.validate_on_submit():
+        input_username = signup_form.username.data
+        input_password = signup_form.password.data
+        input_confirm_password = signup_form.confirm_password.data
+        username_in_use = db.session.execute(db.select(User).where(User.username) == input_username)
+        if username_in_use is not None:
+            flash(f'Username Already in Use\n'
+                  f'<a href = {url_for('login')}> Login Now </a>'
+                  f' Or Choose Another Username')
+        else:
+            if input_password != input_confirm_password:
+                flash("Password and Confirmation Don't Match."
+                      " Please Try Again.")
+            else:
+                # noinspection PyArgumentList
+                new_user = User(username = input_username,
+                                password = input_password)
+                db.session.add(new_user)
+                db.session.commit()
+                login_user(new_user)
+                redirect(url_for('homepage'))
     return render_template('signup.html', form = signup_form)
 
 

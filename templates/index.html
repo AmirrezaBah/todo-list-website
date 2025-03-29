@@ -23,8 +23,13 @@
         <nav id="sidebar-wrapper">
             <ul class="sidebar-nav">
                 <li class="sidebar-nav-item"><a href="#page-top">Home</a></li>
-                <li class="sidebar-nav-item"><a href="{{ url_for('signup') }}">Signup</a></li>
-                <li class="sidebar-nav-item"><a href="{{ url_for('login') }}">Login</a></li>
+                {% if not current_user.is_authenticated %}
+                    <li class="sidebar-nav-item"><a href="{{ url_for('signup') }}">Signup</a></li>
+                    <li class="sidebar-nav-item"><a href="{{ url_for('login') }}">Login</a></li>
+                {% else %}
+                    <li class="sidebar-nav-item"><a href="#">View Tasks List</a></li>
+                    <li class="sidebar-nav-item"><a href="#">View Statics</a></li>
+                {% endif %}
             </ul>
         </nav>
         <!-- Header-->
@@ -53,9 +58,15 @@
         <!-- Call to Action-->
         <section class="content-section bg-primary text-white">
             <div class="container px-4 px-lg-5 text-center">
-                <h2 class="mb-4">Get Started Now!</h2>
-                <a class="btn btn-xl btn-light me-4" href="{{ url_for('login') }}">Login!</a>
-                <a class="btn btn-xl btn-dark" href="{{ url_for('signup') }}">Signup!</a>
+                {% if not current_user.is_authenticated %}
+                    <h2 class="mb-4">Get Started Now!</h2>
+                    <a class="btn btn-xl btn-light me-4" href="{{ url_for('login') }}">Login!</a>
+                    <a class="btn btn-xl btn-dark" href="{{ url_for('signup') }}">Signup!</a>
+                {% else %}
+                    <h2 class="mb-4">View Profile</h2>
+                    <a class="btn btn-xl btn-light me-4" href="#">View Tasks List</a>
+                    <a class="btn btn-xl btn-dark" href="#">View Statics</a>
+                {% endif %}
             </div>
         </section>
         {% endblock %}
