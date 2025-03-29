@@ -1,0 +1,14 @@
+{% extends 'index.html' %}
+{% block title %} All Tasks {% endblock %}
+
+{% block items %}
+  {% for task in tasks %}
+    <p>{{ task.title }}</p>
+  {% endfor %}
+
+
+{% endblock %}
+
+{% block content %}
+
+{% endblock %}
