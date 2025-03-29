@@ -2,26 +2,59 @@ from flask import Flask, render_template
 from flask_bootstrap import Bootstrap5
 import os
 import datetime as dt
-from flask_login import LoginManager, current_user, UserMixin
+from flask_login import LoginManager, current_user, UserMixin, login_required, login_user, logout_user
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField, PasswordField
 from wtforms.validators import DataRequired, Length
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy import String, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 login_manager = LoginManager()
 year = dt.datetime.now().year
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
-
+login_manager.init_app(app)
 bootstrap = Bootstrap5(app)
+
+class Base(DeclarativeBase):
+  pass
+
+db = SQLAlchemy(model_class=Base)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get('DB_URI', "sqlite:///project.db")
+db.init_app(app)
+
+class User(db.Model, UserMixin):
+    __tablename__ = 'user'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(500), unique=True, nullable = False)
+    password: Mapped[str] = mapped_column(String(500), nullable = False)
+    tasks: Mapped[list["Task"]] = relationship(back_populates="parent")
+
+class Task(db.Model):
+    __tablename__ = 'tasks'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
+    description: Mapped[str] = mapped_column(String(500), nullable = False)
+    date: Mapped[str] = mapped_column(String(250), nullable = False)
+    parent: Mapped["User"] = relationship(back_populates="tasks")
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.get_or_404(User, user_id)
 
 class LoginSignupForm(FlaskForm):
     username = StringField(label = 'Username: ', validators = [DataRequired(), Length(min = 6, max = 18)])
     password = StringField(label = 'Password: ', validators = [DataRequired(), Length(min = 8, max = 24)])
     confirm_password = PasswordField(label = 'Confirm Password: ', validators = [DataRequired()])
     login_setup = SubmitField(label = 'Login / Signup')
+
+with app.app_context():
+    db.create_all()
 
 @app.route('/')
 def homepage():
