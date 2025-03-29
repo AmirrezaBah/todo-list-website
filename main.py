@@ -1,8 +1,8 @@
-from flask import Flask, render_template, flash, url_for, redirect
+from flask import Flask, render_template, flash, url_for, redirect, request
 from flask_bootstrap import Bootstrap5
 import os
 import datetime as dt
-from flask_login import LoginManager, current_user, UserMixin, login_required, login_user, logout_user
+from flask_login import LoginManager, UserMixin, login_required, login_user, logout_user
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField, PasswordField
 from wtforms.validators import DataRequired, Length
@@ -39,7 +39,8 @@ class Task(db.Model):
     __tablename__ = 'tasks'
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
-    description: Mapped[str] = mapped_column(String(500), nullable = False)
+    title: Mapped[str] = mapped_column(String(500), nullable = False)
+    description: Mapped[str] = mapped_column(String(1000), nullable = True)
     date: Mapped[str] = mapped_column(String(250), nullable = False)
     parent: Mapped["User"] = relationship(back_populates="tasks")
 
@@ -60,7 +61,7 @@ def get_form_info(form:LoginSignupForm):
     username_in_use = db.session.execute(
         db.select(User).where(User.username == input_username)
     ).scalar()
-    return username_in_use, input_password, input_confirm_password
+    return username_in_use, input_password, input_confirm_password, input_username
 
 
 
@@ -91,7 +92,7 @@ def login():
                 else:
                     flash('Password Incorrect. Please Try Again.')
 
-    return render_template('login.html', form = login_form)
+    return render_template('login.html', form = login_form, year = year)
 
 @app.route('/signup', methods = ['GET', 'POST'])
 def signup():
@@ -117,13 +118,31 @@ def signup():
                 db.session.commit()
                 login_user(new_user)
                 return redirect(url_for('homepage'))
-    return render_template('signup.html', form = signup_form)
+    return render_template('signup.html', form = signup_form, year = year)
 
 @app.route('/logout')
 @login_required
 def logout():
     logout_user()
     return redirect(url_for('homepage'))
+
+@app.route('/todo-list/<int:user_id>')
+@login_required
+def view_tasks(user_id):
+    return render_template('view_all_tasks.html', year = year)
+
+@app.route('/add-new-task/<int:user_id>', methods=['GET', 'POST'])
+@login_required
+def add_new_task(user_id):
+    if request.method == 'POST':
+        new_task = Task(title = request.form.get('task_title'),
+                        description = request.form.get('task_description') if request.form.get('task_description') != '' else 'No Description',
+                        date = request.form.get('task_date'),
+                        user_id = user_id)
+        db.session.add(new_task)
+        db.session.commit()
+        return redirect(url_for('homepage'))
+    return render_template('add_new_task.html', year = year)
 
 
 if __name__ == '__main__':

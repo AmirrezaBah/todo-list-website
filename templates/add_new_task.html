@@ -1,0 +1,32 @@
+{% extends 'index.html' %}
+{% block title %} View Tasks {% endblock %}
+
+{% block items %}
+  <div class="container d-flex justify-content-center">
+    <div class="text-left mt-5">
+      <div class="card" style="width: 60rem; margin-bottom: 1cm">
+        <div class="card-body">
+            <div class="container px-4 px-lg-5 text-left" >
+                <form method="post" action="{{ url_for('add_new_task', user_id = current_user.id) }}">
+                    <label style="font-size:30px;">Task Title: </label><hr><input type="text" size="40" name="task_title" style="margin-bottom:1cm" required>
+                    <br>
+                    <label style="font-size:30px;">Description: </label><hr><textarea name="task_description" cols="60" rows="10" style="margin-bottom:1cm"></textarea>
+                    <br>
+                    <label style="font-size:30px;">Due Date: </label><hr><input type="datetime-local" size="25" name="task_date" style="margin-bottom:1cm" required>
+                    <br>
+                    <button class="btn btn-xl btn-dark">Add Task</button>
+                </form>
+             </div>
+        </div>
+      </div>
+      <a href="{{ url_for('homepage') }}" style="font-size: 1.25rem;">Return to Homepage</a>
+    </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+
+{% endblock %}
+
+
+
