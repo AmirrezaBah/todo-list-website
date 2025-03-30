@@ -11178,15 +11178,6 @@ footer.footer .social-link:hover {
   transform: rotate(45deg);
 }
 
-.table-borderless > tbody > tr > td,
-.table-borderless > tbody > tr > th,
-.table-borderless > tfoot > tr > td,
-.table-borderless > tfoot > tr > th,
-.table-borderless > thead > tr > td,
-.table-borderless > thead > tr > th {
-    border: none;
-}
-
 .hollow-link, .hollow-link-star, .hollow-link-edit {
     font-family: Arial, sans-serif;
     text-align: center;
@@ -11216,9 +11207,9 @@ footer.footer .social-link:hover {
 }
 
 .table th, .table td {
-  padding: 25px;  /* Adjust the padding as needed */
+  padding: 25px;
 }
 
 .table tr {
-  margin-bottom: 10px;  /* Space between rows */
+  margin-bottom: 10px;
 }

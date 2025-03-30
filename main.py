@@ -76,7 +76,8 @@ with app.app_context():
 
 @app.route('/')
 def homepage():
-    return render_template('index.html', year = year, user = get_user_info())
+    return render_template('index.html',
+                           year = year, user = get_user_info())
 
 @app.route('/login', methods = ['GET', 'POST'])
 def login():
@@ -98,7 +99,8 @@ def login():
                 else:
                     flash('Password Incorrect. Please Try Again.')
 
-    return render_template('login.html', form = login_form, year = year, user = get_user_info())
+    return render_template('login.html',
+                           form = login_form, year = year, user = get_user_info())
 
 @app.route('/signup', methods = ['GET', 'POST'])
 def signup():
@@ -124,7 +126,8 @@ def signup():
                 db.session.commit()
                 login_user(new_user)
                 return redirect(url_for('homepage'))
-    return render_template('signup.html', form = signup_form, year = year, user = get_user_info())
+    return render_template('signup.html', form = signup_form,
+                           year = year, user = get_user_info())
 
 @app.route('/logout')
 @login_required
@@ -136,20 +139,23 @@ def logout():
 @login_required
 def view_tasks(user_id):
     user_tasks = db.session.execute(db.select(Task).where(Task.user_id == user_id)).scalars().all()
-    return render_template('view_all_tasks.html', year = year, tasks = user_tasks, user = get_user_info())
+    return render_template('view_all_tasks.html', year = year,
+                           tasks = user_tasks, user = get_user_info())
 
 @app.route('/add-new-task/<int:user_id>', methods=['GET', 'POST'])
 @login_required
 def add_new_task(user_id):
     if request.method == 'POST':
         new_task = Task(title = request.form.get('task_title'),
-                        description = request.form.get('task_description') if request.form.get('task_description') != '' else 'No Description',
+                        description = request.form.get('task_description') if
+                        request.form.get('task_description') != '' else 'No Description',
                         date = request.form.get('task_date'),
                         user_id = user_id)
         db.session.add(new_task)
         db.session.commit()
         return redirect(url_for('view_tasks', user_id = current_user.id))
-    return render_template('add_new_task.html', year = year, user = get_user_info())
+    return render_template('add_new_task.html', year = year,
+                           user = get_user_info(), task = None)
 
 @app.route('/delete-task/<int:user_id>/<int:task_id>')
 @login_required
@@ -160,6 +166,22 @@ def delete_task(user_id, task_id):
     db.session.delete(task_to_delete)
     db.session.commit()
     return redirect(url_for('view_tasks', user_id = current_user.id))
+
+@app.route('/edit-task/<int:user_id>/<int:task_id>', methods = ['GET', 'POST'])
+@login_required
+def update_task(user_id, task_id):
+    task_to_update = db.session.execute(
+        db.select(Task).where((Task.id == task_id) & (Task.user_id == user_id))
+    ).scalar()
+    if request.method == 'POST':
+        task_to_update.title = request.form.get('task_title')
+        task_to_update.description = request.form.get('task_description')
+        task_to_update.date = request.form.get('task_date')
+        db.session.commit()
+        return redirect(url_for('view_tasks', user_id = user_id))
+    return render_template('add_new_task.html', task = task_to_update,
+                            year = year, user = get_user_info())
+
 
 
 if __name__ == '__main__':

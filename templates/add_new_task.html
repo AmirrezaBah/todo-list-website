@@ -7,14 +7,24 @@
       <div class="card" style="width: 60rem; margin-bottom: 1cm">
         <div class="card-body">
             <div class="container px-4 px-lg-5 text-left" >
-                <form method="post" action="{{ url_for('add_new_task', user_id = current_user.id) }}">
-                    <label style="font-size:30px;">Task Title: </label><hr><input type="text" size="40" name="task_title" style="margin-bottom:1cm" required>
+                <form method="post" action="{{ url_for('update_task', user_id=current_user.id, task_id=task.id) if task else url_for('add_new_task', user_id=current_user.id) }}">
+                    <label style="font-size:30px;">Task Title: </label>
+                    <hr>
+                    <input type="text" size="40" name="task_title" style="margin-bottom:1cm"
+                           value="{% if task %}{{ task.title }}{% endif %}" required>
                     <br>
-                    <label style="font-size:30px;">Description: </label><hr><textarea name="task_description" cols="60" rows="10" style="margin-bottom:1cm"></textarea>
+                    <label style="font-size:30px;">Description: </label>
+                    <hr>
+                    <textarea name="task_description" cols="60"
+                              rows="10" style="margin-bottom:1cm">{% if task %}{{ task.description }}{% endif %}</textarea>
                     <br>
-                    <label style="font-size:30px;">Due Date: </label><hr><input type="datetime-local" size="25" name="task_date" style="margin-bottom:1cm" required>
+                    <label style="font-size:30px;">Due Date: </label>
+                    <hr>
+                    <input type="datetime-local" size="25"
+                           name="task_date" style="margin-bottom:1cm"
+                           value="{% if task %}{{ task.date }}{% endif %}" required>
                     <br>
-                    <button class="btn btn-xl btn-dark">Add Task</button>
+                    <button class="btn btn-xl btn-dark">{{ 'Update Task' if task else 'Add Task' }}</button>
                 </form>
              </div>
         </div>
