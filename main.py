@@ -151,6 +151,16 @@ def add_new_task(user_id):
         return redirect(url_for('view_tasks', user_id = current_user.id))
     return render_template('add_new_task.html', year = year, user = get_user_info())
 
+@app.route('/delete-task/<int:user_id>/<int:task_id>')
+@login_required
+def delete_task(user_id, task_id):
+    task_to_delete = db.session.execute(
+        db.select(Task).where((Task.id == task_id) & (Task.user_id == user_id))
+    ).scalar()
+    db.session.delete(task_to_delete)
+    db.session.commit()
+    return redirect(url_for('view_tasks', user_id = current_user.id))
+
 
 if __name__ == '__main__':
     app.run(debug = True)

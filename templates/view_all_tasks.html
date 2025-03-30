@@ -21,7 +21,10 @@
                   <td>{{ task.description }}</td>
                   <td>{{ task.date.split('T')[0] }}</td>
                   <td>{{ task.date.split('T')[1] }}</td>
-                  <td style="text-align: center;"><a href="#" class="hollow-link"> ✕  </a> /
+                  <td style="text-align: center;">
+                    <a href="{{ url_for('delete_task',
+                    task_id = task.id,
+                    user_id = current_user.id) }}" class="hollow-link"> ✕  </a> /
                     <a href="#" class="hollow-link-star"> ⭐ </a> /
                     <a href="#" class="hollow-link-edit"> ✏️ </a>
                   </td>
