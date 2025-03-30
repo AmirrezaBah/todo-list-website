@@ -42,6 +42,7 @@ class Task(db.Model):
     title: Mapped[str] = mapped_column(String(500), nullable = False)
     description: Mapped[str] = mapped_column(String(1000), nullable = True)
     date: Mapped[str] = mapped_column(String(250), nullable = False)
+    state: Mapped[str] = mapped_column(String(250), nullable = False, default = 'Not Completed')
     parent: Mapped["User"] = relationship(back_populates="tasks")
 
 @login_manager.user_loader
@@ -181,6 +182,16 @@ def update_task(user_id, task_id):
         return redirect(url_for('view_tasks', user_id = user_id))
     return render_template('add_new_task.html', task = task_to_update,
                             year = year, user = get_user_info())
+
+@app.route('/change-task-state/<int:user_id>/<int:task_id>')
+@login_required
+def change_task_state(user_id, task_id):
+    task_update_state = db.session.execute(
+        db.select(Task).where((Task.id == task_id) & (Task.user_id == user_id))
+    ).scalar()
+    task_update_state.state = 'Completed' if task_update_state.state == 'Not Completed' else 'Not Completed'
+    db.session.commit()
+    return redirect(url_for('view_tasks', user_id = user_id))
 
 
 

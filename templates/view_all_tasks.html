@@ -12,6 +12,7 @@
                 <th scope="col">Due Date</th>
                 <th scope="col">Time</th>
                 <th scope="col">Configue</th>
+                <th scope="col">State</th>
               </tr>
         </thead>
         <tbody>
@@ -24,12 +25,15 @@
                   <td style="text-align: center;">
                     <a href="{{ url_for('delete_task',
                     task_id = task.id,
-                    user_id = current_user.id) }}" class="hollow-link"> ✕  </a> /
-                    <a href="#" class="hollow-link-star"> ⭐ </a> /
+                    user_id = current_user.id) }}" class="hollow-link"> ✕ (Del)  </a> /
+                    <a href="{{ url_for('change_task_state',
+                    user_id = current_user.id,
+                    task_id = task.id) }}" class="hollow-link-change-state" style="color: orange"> 🔄 (CS) </a> /
                     <a href="{{ url_for('update_task',
                     task_id = task.id,
-                    user_id = current_user.id) }}" class="hollow-link-edit"> ✏️ </a>
+                    user_id = current_user.id) }}" class="hollow-link-edit" style="color: #00B7B7"> ✏️ (Edit) </a>
                   </td>
+                  <td style="color: {{ 'red' if task.state == 'Not Completed' else 'green'}}">{{ task.state }}</td>
                </tr>
           {% endfor %}
         </tbody>
