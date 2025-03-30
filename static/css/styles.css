@@ -11187,7 +11187,7 @@ footer.footer .social-link:hover {
     border: none;
 }
 
-.hollow-link, .hollow-link-star {
+.hollow-link, .hollow-link-star, .hollow-link-edit {
     font-family: Arial, sans-serif;
     text-align: center;
     display: inline-block;
@@ -11209,6 +11209,10 @@ footer.footer .social-link:hover {
 
 .hollow-link-star:hover {
     background: #008000;
+}
+
+.hollow-link-edit:hover {
+    background: #00FFFF;
 }
 
 .table th, .table td {
