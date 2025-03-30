@@ -2,9 +2,33 @@
 {% block title %} All Tasks {% endblock %}
 
 {% block items %}
-  {% for task in tasks %}
-    <p>{{ task.title }}</p>
-  {% endfor %}
+  <div class="container d-flex justify-content-center">
+    <div class="text-left mt-5">
+      <table class="table table-borderless table-dark" style="border-spacing: 10px;">
+        <thead>
+              <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Description</th>
+                <th scope="col">Due Date</th>
+                <th scope="col">Time</th>
+                <th scope="col">Configue</th>
+              </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+                <tr>
+                  <th scope="row" style="margin-right:50px">{{ task.title }}</th>
+                  <td>{{ task.description }}</td>
+                  <td>{{ task.date.split('T')[0] }}</td>
+                  <td>{{ task.date.split('T')[1] }}</td>
+                  <td style="text-align: center;"><a href="#" class="hollow-link"> ✕  </a> / <a href="#" class="hollow-link-star"> ⭐ </a></td>
+               </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <a href="{{ url_for('homepage') }}" style="font-size: 1.25rem;">Return to Homepage</a>
+    </div>
+  </div>
 
 
 {% endblock %}

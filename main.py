@@ -148,7 +148,7 @@ def add_new_task(user_id):
                         user_id = user_id)
         db.session.add(new_task)
         db.session.commit()
-        return redirect(url_for('homepage'))
+        return redirect(url_for('view_tasks', user_id = current_user.id))
     return render_template('add_new_task.html', year = year, user = get_user_info())
 
 
