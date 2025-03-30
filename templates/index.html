@@ -31,7 +31,7 @@
                         <i style='font-size:24px' class='far'>&#xf2bb;</i> {{ user.username }}</li>
                     <li class="sidebar-nav-item"><a href="{{ url_for('add_new_task', user_id = current_user.id) }}">Add New Task</a></li>
                     <li class="sidebar-nav-item"><a href="{{ url_for('view_tasks', user_id = current_user.id) }}">View All Tasks</a></li>
-                    <li class="sidebar-nav-item"><a href="#">View Statics</a></li>
+                    <li class="sidebar-nav-item"><a href="{{ url_for('view_statics', user_id = current_user.id) }}">View Statics</a></li>
                     <li class="sidebar-nav-item"><a href="{{ url_for('logout') }}">Logout</a></li>
                 {% endif %}
             </ul>

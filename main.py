@@ -1,4 +1,4 @@
-from flask import Flask, render_template, flash, url_for, redirect, request
+from flask import Flask, render_template, flash, url_for, redirect, request, jsonify
 from flask_bootstrap import Bootstrap5
 import os
 import datetime as dt
@@ -192,6 +192,27 @@ def change_task_state(user_id, task_id):
     task_update_state.state = 'Completed' if task_update_state.state == 'Not Completed' else 'Not Completed'
     db.session.commit()
     return redirect(url_for('view_tasks', user_id = user_id))
+
+@app.route('/view-statics/<int:user_id>')
+@login_required
+def view_statics(user_id):
+    all_tasks = len(db.session.execute(db.select(Task).where(Task.user_id == user_id)).scalars().all())
+    tasks_completed = len(db.session.execute(
+        db.select(Task).where((Task.user_id == user_id) & (Task.state == 'Completed'))
+    ).scalars().all())
+    tasks_remaining = all_tasks - tasks_completed
+    username = get_user_info()
+    try:
+        commitment_rate = float(tasks_completed / all_tasks * 100)
+        return jsonify(stats = {'User': username.username,
+                                'All Tasks' : all_tasks,
+                                'Tasks Completed' : tasks_completed,
+                                'Tasks Remaining' : tasks_remaining,
+                                'Commitment Rate' : f'{commitment_rate:.3f} %'})
+    except ZeroDivisionError:
+        return jsonify(info = {'User' : username.username,
+                               'Message' : 'User Has not Inputted Any Tasks Yet.'})
+
 
 
 
