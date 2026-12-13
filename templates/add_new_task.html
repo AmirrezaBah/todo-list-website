@@ -1,28 +1,32 @@
 {% extends 'index.html' %}
-{% block title %} View Tasks {% endblock %}
+{% block title %} {{ "Edit Task" if task else "Add Task" }} {% endblock %}
 
 {% block items %}
   <div class="container d-flex justify-content-center">
     <div class="text-left mt-5">
-      <div class="card" style="width: 60rem; margin-bottom: 1cm">
+      <div class="card" style="width: min(60rem, 90vw); margin-bottom: 1cm">
         <div class="card-body">
             <div class="container px-4 px-lg-5 text-left" >
+                {% for message in get_flashed_messages() %}
+                    <div class="alert alert-danger" role="alert">{{ message }}</div>
+                {% endfor %}
                 <form method="post" action="{{ url_for('update_task', user_id=current_user.id, task_id=task.id) if task else url_for('add_new_task', user_id=current_user.id) }}">
-                    <label style="font-size:30px;">Task Title: </label>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label for="task_title" style="font-size:30px;">Task Title: </label>
                     <hr>
-                    <input type="text" size="40" name="task_title" style="margin-bottom:1cm"
-                           value="{% if task %}{{ task.title }}{% endif %}" required>
+                    <input type="text" id="task_title" name="task_title" maxlength="500" class="form-control" style="margin-bottom:1cm"
+                           value="{{ values.get('task_title', '') if values is not none else (task.title if task else '') }}" required>
                     <br>
-                    <label style="font-size:30px;">Description: </label>
+                    <label for="task_description" style="font-size:30px;">Description: </label>
                     <hr>
-                    <textarea name="task_description" cols="60"
-                              rows="10" style="margin-bottom:1cm">{% if task %}{{ task.description }}{% endif %}</textarea>
+                    <textarea id="task_description" name="task_description" maxlength="1000" class="form-control"
+                              rows="10" style="margin-bottom:1cm">{{ values.get('task_description', '') if values is not none else (task.description or '' if task else '') }}</textarea>
                     <br>
-                    <label style="font-size:30px;">Due Date: </label>
+                    <label for="task_date" style="font-size:30px;">Due Date: </label>
                     <hr>
-                    <input type="datetime-local" size="25"
+                    <input type="datetime-local" id="task_date" class="form-control"
                            name="task_date" style="margin-bottom:1cm"
-                           value="{% if task %}{{ task.date }}{% endif %}" required>
+                           value="{{ values.get('task_date', '') if values is not none else (task.date if task else '') }}" required>
                     <br>
                     <button class="btn btn-xl btn-dark">{{ 'Update Task' if task else 'Add Task' }}</button>
                 </form>
