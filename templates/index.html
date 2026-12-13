@@ -7,7 +7,7 @@
         <meta name="author" content="" />
         <title>{% block title %} Organize your Tasks!{% endblock %}</title>
         <!-- Favicon-->
-        <link rel="icon" type="image/x-icon" href="static/assets/favicon.ico" />
+        <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/favicon.ico') }}" />
         <!-- Font Awesome icons (free version)-->
         <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
         <!-- Simple line icons-->
@@ -31,8 +31,8 @@
                         <i style='font-size:24px' class='far'>&#xf2bb;</i> {{ user.username }}</li>
                     <li class="sidebar-nav-item"><a href="{{ url_for('add_new_task', user_id = current_user.id) }}">Add New Task</a></li>
                     <li class="sidebar-nav-item"><a href="{{ url_for('view_tasks', user_id = current_user.id) }}">View All Tasks</a></li>
-                    <li class="sidebar-nav-item"><a href="{{ url_for('view_statics', user_id = current_user.id) }}">View Statics</a></li>
-                    <li class="sidebar-nav-item"><a href="{{ url_for('logout') }}">Logout</a></li>
+                    <li class="sidebar-nav-item"><a href="{{ url_for('view_statics', user_id = current_user.id) }}">View Statistics</a></li>
+                    <li class="sidebar-nav-item"><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-link text-white text-decoration-none p-3">Logout</button></form></li>
                 {% endif %}
             </ul>
         </nav>
@@ -53,7 +53,7 @@
                     <div class="col-lg-10">
                         <h2>How Can We Help?</h2>
                         <p class="lead mb-5">
-                            Our to-do list website is designed to help you stay organized, focused, and productive. With a simple, intuitive interface, you can easily manage your tasks, set priorities, and track your progress. Whether you're managing personal goals, work tasks, or everything in between, we provide the tools to make your life more efficient and less stressful!
+                            Our to-do list website is designed to help you stay organized, focused, and productive. With a simple, intuitive interface, you can easily manage your tasks, set due dates, and track your progress. Whether you're managing personal goals, work tasks, or everything in between, we provide the tools to make your life more efficient and less stressful!
                         </p>
                     </div>
                 </div>
