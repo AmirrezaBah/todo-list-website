@@ -1,6 +1,6 @@
 {% from 'bootstrap5/form.html' import render_form %}
 {% extends 'index.html' %}
-{% block title %} Login {% endblock %}
+{% block title %} Sign up {% endblock %}
 {% block items %}
   <div class="container d-flex justify-content-center">
     <div class="text-left mt-5">
@@ -12,15 +12,15 @@
                   <div class="container mt-3">
                   {% for message in messages %}
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    {{ message | safe }}
+                    {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                   {% endfor %}
                   </div>
                 {% endif %}
             {% endwith %}
-            {{ form.csrf_token }}
             {{ render_form(form, novalidate=True) }}
+            <p class="mt-3">Already registered? <a href="{{ url_for('login') }}">Log in</a>.</p>
         </div>
       </div>
       <a href="{{ url_for('homepage') }}" style="font-size: 1.25rem;">Return to Homepage</a>
